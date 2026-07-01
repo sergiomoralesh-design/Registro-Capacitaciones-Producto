@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Capacitaciones — Koslan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --azul-900:#0a2540;
+    --azul-800:#0f3357;
+    --azul-700:#16456f;
+    --azul-600:#1d5a8f;
+    --naranja-600:#d9621a;
+    --naranja-700:#b54e12;
+    --gris-50:#f6f7f8;
+    --gris-100:#eceef0;
+    --gris-200:#dde1e5;
+    --gris-300:#c2c8cf;
+    --gris-500:#8b939c;
+    --gris-700:#4a5258;
+    --gris-900:#22272b;
+    --verde-600:#1f7a4d;
+    --verde-50:#e7f5ee;
+    --rojo-600:#c0392b;
+    --rojo-50:#fcebe9;
+    --radius:8px;
+    --shadow:0 1px 2px rgba(10,37,64,0.08), 0 1px 1px rgba(10,37,64,0.04);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--gris-50);
+    color:var(--gris-900);
+  }
+  .topbar{
+    background:var(--azul-900);
+    color:#fff;
+    padding:18px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    border-bottom:3px solid var(--naranja-600);
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:6px;
+    background:var(--naranja-600);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:15px;letter-spacing:0.5px;
+  }
+  .brand-text h1{font-size:17px;margin:0;font-weight:600;}
+  .brand-text p{font-size:12px;margin:2px 0 0;color:#c7d3df;}
+  .tabs{display:flex;gap:6px;}
+  .tab-btn{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    color:#dfe7ee;
+    padding:9px 16px;
+    border-radius:7px;
+    font-size:13px;
+    cursor:pointer;
+    font-weight:500;
+    transition:background .15s ease;
+  }
+  .tab-btn:hover{background:rgba(255,255,255,0.16);}
+  .tab-btn.active{background:var(--naranja-600);border-color:var(--naranja-600);color:#fff;}
+
+  .container{max-width:1080px;margin:0 auto;padding:28px 24px 60px;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .card{
+    background:#fff;
+    border:1px solid var(--gris-200);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- FORM ---------- */
+  .form-card{padding:28px 30px;}
+  .form-card h2{margin:0 0 4px;font-size:18px;color:var(--azul-900);}
+  .form-card .sub{margin:0 0 22px;font-size:13px;color:var(--gris-700);}
+  .form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px 22px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.full{grid-column:1 / -1;}
+  .field label{font-size:12.5px;font-weight:600;color:var(--gris-700);text-transform:uppercase;letter-spacing:0.3px;}
+  .field input, .field select, .field textarea{
+    border:1px solid var(--gris-300);
+    border-radius:6px;
+    padding:10px 12px;
+    font-size:14px;
+    font-family:inherit;
+    color:var(--gris-900);
+    background:#fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--azul-600);
+    box-shadow:0 0 0 3px rgba(29,90,143,0.15);
+  }
+  .field textarea{resize:vertical;min-height:80px;}
+  .help{font-size:11.5px;color:var(--gris-500);margin-top:-2px;}
+
+  .form-actions{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-top:26px;
+    padding-top:20px;
+    border-top:1px solid var(--gris-100);
+  }
+  .btn{
+    border:none;
+    border-radius:7px;
+    padding:11px 22px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .btn-primary{background:var(--naranja-600);color:#fff;}
+  .btn-primary:hover{background:var(--naranja-700);}
+  .btn-secondary{background:var(--gris-100);color:var(--gris-900);border:1px solid var(--gris-300);}
+  .btn-secondary:hover{background:var(--gris-200);}
+  .btn-ghost{background:transparent;color:var(--azul-700);border:1px solid var(--gris-300);}
+  .btn-ghost:hover{background:var(--gris-100);}
+  .btn-danger{background:transparent;color:var(--rojo-600);border:1px solid var(--gris-300);}
+  .btn-danger:hover{background:var(--rojo-50);border-color:var(--rojo-600);}
+  .btn:disabled{opacity:0.55;cursor:not-allowed;}
+
+  .toast{
+    font-size:13px;
+    padding:8px 12px;
+    border-radius:6px;
+    background:var(--verde-50);
+    color:var(--verde-600);
+    font-weight:600;
+    display:none;
+  }
+  .toast.show{display:inline-block;}
+  .toast.error{background:var(--rojo-50);color:var(--rojo-600);}
+
+  /* ---------- LISTADO ---------- */
+  .stats-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:20px;
+  }
+  .stat-card{
+    background:#fff;border:1px solid var(--gris-200);border-radius:var(--radius);
+    padding:14px 16px;
+  }
+  .stat-card .label{font-size:11.5px;text-transform:uppercase;letter-spacing:0.3px;color:var(--gris-500);font-weight:600;}
+  .stat-card .value{font-size:22px;font-weight:700;color:var(--azul-900);margin-top:4px;}
+
+  .filters-card{padding:16px 18px;margin-bottom:18px;}
+  .filters-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:12px;
+    align-items:end;
+  }
+  .filters-grid .field label{font-size:11px;}
+  .filters-grid input, .filters-grid select{
+    border:1px solid var(--gris-300);border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit;
+  }
+  .filters-actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap;}
+
+  .table-wrap{
+    background:#fff;border:1px solid var(--gris-200);border-radius:var(--radius);overflow:auto;
+  }
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:920px;}
+  thead th{
+    text-align:left;
+    background:var(--gris-50);
+    color:var(--gris-700);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    padding:10px 12px;
+    border-bottom:1px solid var(--gris-200);
+    white-space:nowrap;
+    position:sticky;top:0;
+  }
+  tbody td{
+    padding:10px 12px;
+    border-bottom:1px solid var(--gris-100);
+    vertical-align:top;
+  }
+  tbody tr:hover{background:var(--gris-50);}
+  td.desc{max-width:280px;color:var(--gris-700);}
+  td.num{text-align:center;font-weight:600;}
+  .pill{
+    display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;
+    background:var(--azul-700);color:#fff;
+  }
+  .row-del{
+    background:transparent;border:1px solid var(--gris-300);color:var(--gris-700);
+    border-radius:5px;padding:5px 9px;font-size:12px;cursor:pointer;
+  }
+  .row-del:hover{background:var(--rojo-50);color:var(--rojo-600);border-color:var(--rojo-600);}
+  .row-edit{
+    background:transparent;border:1px solid var(--gris-300);color:var(--gris-700);
+    border-radius:5px;padding:5px 9px;font-size:12px;cursor:pointer;margin-right:6px;
+  }
+  .row-edit:hover{background:var(--azul-700);color:#fff;border-color:var(--azul-700);}
+
+  .empty-state{
+    text-align:center;padding:50px 20px;color:var(--gris-500);
+  }
+  .empty-state i{font-size:30px;display:block;margin-bottom:10px;}
+
+  .loading{padding:40px;text-align:center;color:var(--gris-500);font-size:13px;}
+
+  footer{
+    text-align:center;font-size:11.5px;color:var(--gris-500);padding:20px;
+  }
+
+  @media (max-width:760px){
+    .form-grid{grid-template-columns:1fr;}
+    .stats-row{grid-template-columns:1fr 1fr;}
+    .filters-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">K</div>
+    <div class="brand-text">
+      <h1>Registro de Capacitaciones</h1>
+      <p>Koslan · Uso interno</p>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="form" onclick="switchTab('form')">Nuevo registro</button>
+    <button class="tab-btn" data-tab="list" onclick="switchTab('list')">Historial</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ===================== PANEL: FORMULARIO ===================== -->
+  <div class="panel active" id="panel-form">
+    <div class="card form-card">
+      <h2 id="form-title">Nueva capacitación</h2>
+      <p class="sub" id="form-sub">Completa la información de la capacitación realizada. Quedará disponible para todo el equipo en el Historial.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-fecha">Fecha</label>
+          <input type="date" id="f-fecha">
+        </div>
+        <div class="field">
+          <label for="f-capacitador">Nombre capacitador</label>
+          <input type="text" id="f-capacitador" placeholder="Nombre y apellido">
+        </div>
+
+        <div class="field">
+          <label for="f-linea">Línea de producto</label>
+          <select id="f-linea">
+            <option value="">Selecciona una línea</option>
+            <option>Bombas</option>
+            <option>Máquinas y Herramientas</option>
+            <option>Filtrado y Dosificado</option>
+            <option>Instrumentación y Control</option>
+            <option>Riego</option>
+            <option>Válvulas</option>
+            <option>Climatización</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-canal">Canal de venta</label>
+          <select id="f-canal">
+            <option value="">Selecciona un canal</option>
+            <option>Distribución</option>
+            <option>Especialista Edificación</option>
+            <option>Especialista Agrícola</option>
+            <option>Industrial</option>
+            <option>Grandes Superficies</option>
+            <option>Contact Center</option>
+            <option>E-commerce</option>
+            <option>Canal Moderno</option>
+            <option>Servicio Técnico</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-cliente">Cliente</label>
+          <input type="text" id="f-cliente" placeholder="Razón social o nombre del cliente">
+        </div>
+        <div class="field">
+          <label for="f-asistentes">Número de asistentes</label>
+          <input type="number" id="f-asistentes" min="0" step="1" placeholder="Ej: 12">
+        </div>
+
+        <div class="field">
+          <label for="f-marca">Marca principal</label>
+          <input type="text" id="f-marca" placeholder="Ej: Panelli, Pedrollo, LEO...">
+        </div>
+        <div class="field">
+          <label for="f-monto-oc">Monto OC (si aplica)</label>
+          <input type="number" id="f-monto-oc" min="0" step="1" placeholder="Ej: 850000">
+          <span class="help">Déjalo vacío si la capacitación no está asociada a una orden de compra.</span>
+        </div>
+
+        <div class="field full">
+          <label for="f-desc">Descripción de la capacitación</label>
+          <textarea id="f-desc" placeholder="Temas tratados, productos demostrados, objetivos, observaciones..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" id="btn-guardar" onclick="guardarRegistro()">Guardar registro</button>
+        <button class="btn btn-secondary" onclick="limpiarFormulario()">Limpiar</button>
+        <button class="btn btn-ghost" id="btn-cancelar-edicion" style="display:none;" onclick="cancelarEdicion()">Cancelar edición</button>
+        <span class="toast" id="toast"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PANEL: HISTORIAL ===================== -->
+  <div class="panel" id="panel-list">
+
+    <div class="stats-row" style="grid-template-columns:repeat(5,1fr);">
+      <div class="stat-card"><div class="label">Capacitaciones</div><div class="value" id="stat-total">0</div></div>
+      <div class="stat-card"><div class="label">Asistentes totales</div><div class="value" id="stat-asistentes">0</div></div>
+      <div class="stat-card"><div class="label">Capacitadores activos</div><div class="value" id="stat-capacitadores">0</div></div>
+      <div class="stat-card"><div class="label">Clientes distintos</div><div class="value" id="stat-clientes">0</div></div>
+      <div class="stat-card"><div class="label">Monto OC total</div><div class="value" id="stat-monto">$0</div></div>
+    </div>
+
+    <div class="card filters-card">
+      <div class="filters-grid">
+        <div class="field">
+          <label>Desde</label>
+          <input type="date" id="ft-desde">
+        </div>
+        <div class="field">
+          <label>Hasta</label>
+          <input type="date" id="ft-hasta">
+        </div>
+        <div class="field">
+          <label>Línea de producto</label>
+          <select id="ft-linea"><option value="">Todas</option></select>
+        </div>
+        <div class="field">
+          <label>Canal de venta</label>
+          <select id="ft-canal"><option value="">Todos</option></select>
+        </div>
+        <div class="field">
+          <label>Marca principal</label>
+          <select id="ft-marca"><option value="">Todas</option></select>
+        </div>
+        <div class="field">
+          <label>Buscar (cliente / capacitador)</label>
+          <input type="text" id="ft-texto" placeholder="Escribe para filtrar...">
+        </div>
+      </div>
+      <div class="filters-actions">
+        <button class="btn btn-ghost" onclick="limpiarFiltros()">Limpiar filtros</button>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-secondary" onclick="refrescarDatos()">Actualizar</button>
+          <button class="btn btn-primary" onclick="exportarExcel()">Exportar a Excel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="table-wrap">
+      <div class="loading">Cargando registros...</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Koslan · Capacitaciones registradas en Google Sheets · Configura la URL del backend en el archivo HTML antes del primer uso</footer>
+
+<script>
+let registros = [];
+let editingId = null;
+
+// ⚠️ CONFIGURACIÓN OBLIGATORIA ⚠️
+// Pega aquí la URL de tu Web App de Google Apps Script (termina en /exec).
+// Ver instrucciones de instalación en AppsScript_Backend.gs.txt
+const API_URL = "https://script.google.com/macros/s/AKfycbyPq7pD2T6FesE3q2i266DyioxoUmi8lO8aMbUEJdzx2wFuVjU9UDA5AC1Y4vlxRpgOnA/exec";
+
+function todayISO(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.getElementById('panel-form').classList.toggle('active', tab==='form');
+  document.getElementById('panel-list').classList.toggle('active', tab==='list');
+  if(tab==='list'){ refrescarDatos(); }
+}
+
+function showToast(msg, isError){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('error');
+  if(isError) t.classList.add('error');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function limpiarFormulario(){
+  document.getElementById('f-fecha').value = todayISO();
+  document.getElementById('f-capacitador').value = '';
+  document.getElementById('f-linea').value = '';
+  document.getElementById('f-canal').value = '';
+  document.getElementById('f-cliente').value = '';
+  document.getElementById('f-asistentes').value = '';
+  document.getElementById('f-marca').value = '';
+  document.getElementById('f-monto-oc').value = '';
+  document.getElementById('f-desc').value = '';
+  salirModoEdicion();
+}
+
+function salirModoEdicion(){
+  editingId = null;
+  document.getElementById('form-title').textContent = 'Nueva capacitación';
+  document.getElementById('form-sub').textContent = 'Completa la información de la capacitación realizada. Quedará disponible para todo el equipo en el Historial.';
+  document.getElementById('btn-guardar').textContent = 'Guardar registro';
+  document.getElementById('btn-cancelar-edicion').style.display = 'none';
+}
+
+function cancelarEdicion(){
+  limpiarFormulario();
+}
+
+function editarRegistro(id){
+  const r = registros.find(x=>String(x.id)===String(id));
+  if(!r) return;
+  document.getElementById('f-fecha').value = r.fecha;
+  document.getElementById('f-capacitador').value = r.capacitador;
+  document.getElementById('f-linea').value = r.linea;
+  document.getElementById('f-canal').value = r.canal;
+  document.getElementById('f-cliente').value = r.cliente;
+  document.getElementById('f-asistentes').value = r.asistentes;
+  document.getElementById('f-marca').value = r.marca || '';
+  document.getElementById('f-monto-oc').value = r.montoOC || '';
+  document.getElementById('f-desc').value = r.descripcion || '';
+
+  editingId = id;
+  document.getElementById('form-title').textContent = 'Editar capacitación';
+  document.getElementById('form-sub').textContent = 'Estás modificando un registro existente. Al guardar, se actualizará en el Historial.';
+  document.getElementById('btn-guardar').textContent = 'Actualizar registro';
+  document.getElementById('btn-cancelar-edicion').style.display = 'inline-block';
+
+  switchTab('form');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function cargarRegistros(){
+  if(!API_URL || API_URL === "PEGA_AQUI_TU_URL"){
+    registros = [];
+    return registros;
+  }
+  try{
+    const resp = await fetch(API_URL, { method:'GET' });
+    if(!resp.ok) throw new Error('Respuesta no válida del servidor');
+    registros = await resp.json();
+  }catch(e){
+    registros = [];
+    throw e;
+  }
+  return registros;
+}
+
+async function guardarRegistro(){
+  if(!API_URL || API_URL === "PEGA_AQUI_TU_URL"){
+    showToast('Falta configurar la URL del backend (API_URL) en el archivo HTML.', true);
+    return;
+  }
+
+  const fecha = document.getElementById('f-fecha').value;
+  const capacitador = document.getElementById('f-capacitador').value.trim();
+  const linea = document.getElementById('f-linea').value;
+  const canal = document.getElementById('f-canal').value;
+  const cliente = document.getElementById('f-cliente').value.trim();
+  const asistentes = document.getElementById('f-asistentes').value;
+  const marca = document.getElementById('f-marca').value.trim();
+  const montoOC = document.getElementById('f-monto-oc').value;
+  const desc = document.getElementById('f-desc').value.trim();
+
+  if(!fecha || !capacitador || !linea || !canal || !cliente || asistentes === '' || !marca){
+    showToast('Completa todos los campos obligatorios antes de guardar.', true);
+    return;
+  }
+
+  const btn = event.target;
+  btn.disabled = true;
+
+  try{
+    const payload = {
+      id: editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2,7)),
+      action: editingId ? 'update' : 'create',
+      fecha, capacitador, linea, canal, cliente,
+      asistentes: parseInt(asistentes,10) || 0,
+      marca,
+      montoOC: montoOC === '' ? '' : (parseInt(montoOC,10) || 0),
+      descripcion: desc
+    };
+    const resp = await fetch(API_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if(!resp.ok) throw new Error('Error de red');
+    const data = await resp.json();
+    if(data.status !== 'ok') throw new Error('El servidor no confirmó el guardado');
+    showToast(editingId ? 'Registro actualizado correctamente.' : 'Registro guardado correctamente.');
+    limpiarFormulario();
+  }catch(e){
+    showToast('No se pudo guardar el registro. Revisa la conexión y la URL configurada.', true);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function eliminarRegistro(id){
+  if(!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')) return;
+  try{
+    const resp = await fetch(API_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action:'delete', id })
+    });
+    if(!resp.ok) throw new Error('Error de red');
+    await cargarRegistros();
+    renderTabla();
+    renderStats();
+  }catch(e){
+    alert('No se pudo eliminar el registro. Revisa la conexión.');
+  }
+}
+
+function poblarFiltrosSelect(){
+  const lineas = [...new Set(registros.map(r=>r.linea))].sort();
+  const canales = [...new Set(registros.map(r=>r.canal))].sort();
+  const marcas = [...new Set(registros.map(r=>r.marca))].sort();
+  const selLinea = document.getElementById('ft-linea');
+  const selCanal = document.getElementById('ft-canal');
+  const selMarca = document.getElementById('ft-marca');
+  const curLinea = selLinea.value, curCanal = selCanal.value, curMarca = selMarca.value;
+  selLinea.innerHTML = '<option value="">Todas</option>' + lineas.map(l=>`<option ${l===curLinea?'selected':''}>${l}</option>`).join('');
+  selCanal.innerHTML = '<option value="">Todos</option>' + canales.map(c=>`<option ${c===curCanal?'selected':''}>${c}</option>`).join('');
+  selMarca.innerHTML = '<option value="">Todas</option>' + marcas.map(m=>`<option ${m===curMarca?'selected':''}>${m}</option>`).join('');
+}
+
+function getRegistrosFiltrados(){
+  const desde = document.getElementById('ft-desde').value;
+  const hasta = document.getElementById('ft-hasta').value;
+  const linea = document.getElementById('ft-linea').value;
+  const canal = document.getElementById('ft-canal').value;
+  const marca = document.getElementById('ft-marca').value;
+  const texto = document.getElementById('ft-texto').value.trim().toLowerCase();
+
+  return registros.filter(r=>{
+    if(desde && r.fecha < desde) return false;
+    if(hasta && r.fecha > hasta) return false;
+    if(linea && r.linea !== linea) return false;
+    if(canal && r.canal !== canal) return false;
+    if(marca && r.marca !== marca) return false;
+    if(texto && !(r.cliente.toLowerCase().includes(texto) || r.capacitador.toLowerCase().includes(texto))) return false;
+    return true;
+  }).sort((a,b)=> b.fecha.localeCompare(a.fecha));
+}
+
+function limpiarFiltros(){
+  document.getElementById('ft-desde').value='';
+  document.getElementById('ft-hasta').value='';
+  document.getElementById('ft-linea').value='';
+  document.getElementById('ft-canal').value='';
+  document.getElementById('ft-marca').value='';
+  document.getElementById('ft-texto').value='';
+  renderTabla();
+}
+
+function renderStats(){
+  const datos = getRegistrosFiltrados();
+  document.getElementById('stat-total').textContent = datos.length;
+  document.getElementById('stat-asistentes').textContent = datos.reduce((s,r)=>s+(r.asistentes||0),0);
+  document.getElementById('stat-capacitadores').textContent = new Set(datos.map(r=>r.capacitador)).size;
+  document.getElementById('stat-clientes').textContent = new Set(datos.map(r=>r.cliente)).size;
+  const montoTotal = datos.reduce((s,r)=> s + (Number(r.montoOC)||0), 0);
+  document.getElementById('stat-monto').textContent = '$' + montoTotal.toLocaleString('es-CL');
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderTabla(){
+  poblarFiltrosSelect();
+  const datos = getRegistrosFiltrados();
+  const wrap = document.getElementById('table-wrap');
+
+  if(datos.length===0){
+    wrap.innerHTML = `<div class="empty-state">No hay capacitaciones registradas con estos filtros.<br>Agrega un nuevo registro desde la pestaña "Nuevo registro".</div>`;
+    renderStats();
+    return;
+  }
+
+  let rows = datos.map(r=>`
+    <tr>
+      <td>${r.fecha}</td>
+      <td>${escapeHtml(r.capacitador)}</td>
+      <td><span class="pill">${escapeHtml(r.linea)}</span></td>
+      <td>${escapeHtml(r.canal)}</td>
+      <td>${escapeHtml(r.marca || '—')}</td>
+      <td>${escapeHtml(r.cliente)}</td>
+      <td class="num">${r.asistentes}</td>
+      <td class="num">${r.montoOC ? '$' + Number(r.montoOC).toLocaleString('es-CL') : '—'}</td>
+      <td class="desc">${escapeHtml(r.descripcion || '—')}</td>
+      <td style="white-space:nowrap;">
+        <button class="row-edit" onclick="editarRegistro('${r.id}')">Editar</button>
+        <button class="row-del" onclick="eliminarRegistro('${r.id}')">Eliminar</button>
+      </td>
+    </tr>
+  `).join('');
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Capacitador</th>
+          <th>Línea</th>
+          <th>Canal</th>
+          <th>Marca</th>
+          <th>Cliente</th>
+          <th>Asist.</th>
+          <th>Monto OC</th>
+          <th>Descripción</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+  renderStats();
+}
+
+async function refrescarDatos(){
+  document.getElementById('table-wrap').innerHTML = '<div class="loading">Cargando registros...</div>';
+  if(!API_URL || API_URL === "PEGA_AQUI_TU_URL"){
+    document.getElementById('table-wrap').innerHTML = `<div class="empty-state">Falta configurar la URL del backend.<br>Abre el archivo HTML, busca la línea <code>const API_URL = "PEGA_AQUI_TU_URL";</code> y reemplázala por la URL de tu Web App de Google Apps Script.</div>`;
+    return;
+  }
+  try{
+    await cargarRegistros();
+    renderTabla();
+  }catch(e){
+    document.getElementById('table-wrap').innerHTML = `<div class="empty-state">No se pudo conectar con la planilla de Google Sheets.<br>Verifica tu conexión a internet y que la URL configurada sea correcta.</div>`;
+  }
+}
+
+function exportarExcel(){
+  const datos = getRegistrosFiltrados();
+  if(datos.length===0){
+    showToast('No hay registros para exportar.', true);
+    return;
+  }
+  const filas = datos.map(r=>({
+    'Fecha': r.fecha,
+    'Nombre capacitador': r.capacitador,
+    'Línea de producto': r.linea,
+    'Canal de venta': r.canal,
+    'Marca principal': r.marca,
+    'Cliente': r.cliente,
+    'N° de asistentes': r.asistentes,
+    'Monto OC': r.montoOC || '',
+    'Descripción de capacitación': r.descripcion
+  }));
+  const ws = XLSX.utils.json_to_sheet(filas);
+  ws['!cols'] = [{wch:12},{wch:22},{wch:16},{wch:20},{wch:16},{wch:26},{wch:14},{wch:14},{wch:50}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Capacitaciones');
+  const fechaArchivo = todayISO();
+  XLSX.writeFile(wb, `Capacitaciones_Koslan_${fechaArchivo}.xlsx`);
+  showToast('Excel exportado correctamente.');
+}
+
+// init
+limpiarFormulario();
+['ft-desde','ft-hasta','ft-linea','ft-canal','ft-marca'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', renderTabla);
+});
+document.getElementById('ft-texto').addEventListener('input', renderTabla);
+</script>
+
+</body>
+</html>
